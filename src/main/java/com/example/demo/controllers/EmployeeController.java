@@ -1,6 +1,7 @@
 package com.example.demo.controllers;
 
 import com.example.demo.models.Employee;
+import com.example.demo.shared.CustomResponseException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +23,14 @@ public class EmployeeController {
 
     @GetMapping("/{employeeId}")
     public ResponseEntity<Employee> findOne(@PathVariable UUID employeeId) {
-        Optional<Employee> employee = employees
-                .stream().filter(emp -> emp.getId()
-                        .equals(employeeId)).findFirst();
-        if (employee.isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(employee.get(), HttpStatus.OK);
+        Employee employee = employees
+                .stream().filter(emp -> emp.getId().equals(employeeId))
+                .findFirst()
+                .orElseThrow(() -> CustomResponseException.ResourceNotFound(
+                        "Employee with id " + employeeId + " Not Found"
+                ));
+
+        return new ResponseEntity<>(employee, HttpStatus.OK);
     }
 
     @PostMapping
@@ -54,17 +56,17 @@ public class EmployeeController {
             @PathVariable UUID employeeId,
             @RequestBody @Valid Employee employee
     ) {
-        Optional<Employee> employeeOptional = employees
-                .stream().filter(emp -> emp.getId()
-                        .equals(employeeId)).findFirst();
-        if (employeeOptional.isPresent()) {
-            int index = employees.indexOf(employeeOptional.get());
-            employee.setId(employeeOptional.get().getId());
-            employee.setDepartmentId(employeeOptional.get().getDepartmentId());
-            employees.set(index, employee);
-        } else {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        return new ResponseEntity<>(employeeOptional.get(), HttpStatus.OK);
+        Employee existingEmployee = employees
+                .stream().filter(emp -> emp.getId().equals(employeeId))
+                .findFirst()
+                .orElseThrow(() -> CustomResponseException.ResourceNotFound(
+                        "Employee with id " + employeeId + " Not Found"
+                ));
+
+        int index = employees.indexOf(existingEmployee);
+        employee.setId(existingEmployee.getId());
+        employee.setDepartmentId(existingEmployee.getDepartmentId());
+        employees.set(index, employee);
+        return new ResponseEntity<>(existingEmployee, HttpStatus.OK);
     }
 }
