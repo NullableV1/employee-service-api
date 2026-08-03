@@ -76,8 +76,6 @@ This project was created to practice:
 - Spring Data JPA
 - Service and Repository layers
 - Authentication & Authorization
-- Pagination and filtering
-- Unit and integration testing
 
 ## License
 
