@@ -1,6 +1,8 @@
 package com.example.demo.controllers;
 
 import com.example.demo.abstracts.EmployeeService;
+import com.example.demo.dtos.EmployeeCreate;
+import com.example.demo.dtos.EmployeeUpdate;
 import com.example.demo.models.Employee;
 import com.example.demo.shared.GlobalResponse;
 import jakarta.validation.Valid;
@@ -39,7 +41,7 @@ public class EmployeeController {
 
     @PostMapping
     public ResponseEntity<GlobalResponse<Employee>> createOne(
-            @RequestBody @Valid Employee emp) {
+            @RequestBody @Valid EmployeeCreate emp) {
         return new ResponseEntity<>(new GlobalResponse<>(employeeService.createOne(emp)), HttpStatus.CREATED);
     }
 
@@ -52,7 +54,7 @@ public class EmployeeController {
     @PutMapping("{employeeId}")
     public ResponseEntity<GlobalResponse<Employee>> updateOne(
             @PathVariable UUID employeeId,
-            @RequestBody @Valid Employee employee
+            @RequestBody @Valid EmployeeUpdate employee
     ) {
         Employee updatedEmployee = employeeService.updateOne(employeeId, employee);
         return new ResponseEntity<>(new GlobalResponse<>(updatedEmployee), HttpStatus.OK);

@@ -1,6 +1,8 @@
 package com.example.demo.services;
 
 import com.example.demo.abstracts.EmployeeService;
+import com.example.demo.dtos.EmployeeCreate;
+import com.example.demo.dtos.EmployeeUpdate;
 import com.example.demo.models.Employee;
 import com.example.demo.shared.CustomResponseException;
 import org.springframework.stereotype.Service;
@@ -30,11 +32,19 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Employee createOne(Employee emp) {
-        emp.setId(UUID.randomUUID());
-        emp.setDepartmentId(UUID.randomUUID());
-        employees.add(emp);
-        return emp;
+    public Employee createOne(EmployeeCreate employeeCreate) {
+        Employee employee = new Employee(
+                UUID.randomUUID(),
+                employeeCreate.firstName(),
+                employeeCreate.lastName(),
+                employeeCreate.email(),
+                employeeCreate.phoneNumber(),
+                employeeCreate.hireDate(),
+                employeeCreate.position(),
+                UUID.randomUUID()
+        );
+        employees.add(employee);
+        return employee;
     }
 
     @Override
@@ -46,19 +56,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Employee updateOne(UUID employeeId, Employee employee) {
+    public Employee updateOne(UUID employeeId, EmployeeUpdate employeeUpdate) {
         Employee existingEmployee = employees
                 .stream().filter(emp -> emp.getId().equals(employeeId))
                 .findFirst()
                 .orElseThrow(() -> CustomResponseException.ResourceNotFound(
                         "Employee with id " + employeeId + " Not Found"
                 ));
-
-        int index = employees.indexOf(existingEmployee);
-        employee.setId(existingEmployee.getId());
-        employee.setDepartmentId(existingEmployee.getDepartmentId());
-        employees.set(index, employee);
-        return employee;
+        existingEmployee.setFirstName(employeeUpdate.firstName());
+        existingEmployee.setLastName(employeeUpdate.lastName());
+        existingEmployee.setPhoneNumber(employeeUpdate.phoneNumber());
+        existingEmployee.setPosition(employeeUpdate.position());
+        return existingEmployee;
     }
 
 }

@@ -1,5 +1,7 @@
 package com.example.demo.abstracts;
 
+import com.example.demo.dtos.EmployeeCreate;
+import com.example.demo.dtos.EmployeeUpdate;
 import com.example.demo.models.Employee;
 
 import java.util.ArrayList;
@@ -10,9 +12,9 @@ public interface EmployeeService {
 
     ArrayList<Employee> findAll();
 
-    Employee createOne(Employee emp);
+    Employee createOne(EmployeeCreate employeeCreate);
 
     void deleteOne(UUID employeeId);
 
-    Employee updateOne(UUID employeeId, Employee employee);
+    Employee updateOne(UUID employeeId, EmployeeUpdate employee);
 }
