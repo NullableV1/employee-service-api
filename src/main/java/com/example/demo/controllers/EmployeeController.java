@@ -1,7 +1,7 @@
 package com.example.demo.controllers;
 
+import com.example.demo.abstracts.EmployeeService;
 import com.example.demo.models.Employee;
-import com.example.demo.shared.CustomResponseException;
 import com.example.demo.shared.GlobalResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -9,49 +9,43 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
 @RequestMapping("/employees")
 public class EmployeeController {
+    // Field injection : @Autowired
+    private final EmployeeService employeeService;
     ArrayList<Employee> employees = new ArrayList<>();
+
+    // Constructor injection
+    public EmployeeController(EmployeeService employeeService) {
+        this.employeeService = employeeService;
+    }
 
     @GetMapping
     public ResponseEntity<GlobalResponse<ArrayList<Employee>>> findAll() {
         return new ResponseEntity<>(
-                new GlobalResponse<>(employees)
+                new GlobalResponse<>(employeeService.findAll())
                 , HttpStatus.OK
         );
     }
 
     @GetMapping("/{employeeId}")
     public ResponseEntity<GlobalResponse<Employee>> findOne(@PathVariable UUID employeeId) {
-        Employee employee = employees
-                .stream().filter(emp -> emp.getId().equals(employeeId))
-                .findFirst()
-                .orElseThrow(() -> CustomResponseException.ResourceNotFound(
-                        "Employee with id " + employeeId + " Not Found"
-                ));
-
+        Employee employee = employeeService.findOne(employeeId);
         return new ResponseEntity<>(new GlobalResponse<>(employee), HttpStatus.OK);
     }
 
     @PostMapping
     public ResponseEntity<GlobalResponse<Employee>> createOne(
             @RequestBody @Valid Employee emp) {
-        emp.setId(UUID.randomUUID());
-        emp.setDepartmentId(UUID.randomUUID());
-        employees.add(emp);
-        return new ResponseEntity<>(new GlobalResponse<>(emp), HttpStatus.CREATED);
+        return new ResponseEntity<>(new GlobalResponse<>(employeeService.createOne(emp)), HttpStatus.CREATED);
     }
 
     @DeleteMapping("/{employeeId}")
     public ResponseEntity<Void> deleteOne(@PathVariable UUID employeeId) {
-        Optional<Employee> employee = employees
-                .stream().filter(emp -> emp.getId()
-                        .equals(employeeId)).findFirst();
-        employee.ifPresent(emp -> employees.remove(emp));
+        employeeService.deleteOne(employeeId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
@@ -60,17 +54,7 @@ public class EmployeeController {
             @PathVariable UUID employeeId,
             @RequestBody @Valid Employee employee
     ) {
-        Employee existingEmployee = employees
-                .stream().filter(emp -> emp.getId().equals(employeeId))
-                .findFirst()
-                .orElseThrow(() -> CustomResponseException.ResourceNotFound(
-                        "Employee with id " + employeeId + " Not Found"
-                ));
-
-        int index = employees.indexOf(existingEmployee);
-        employee.setId(existingEmployee.getId());
-        employee.setDepartmentId(existingEmployee.getDepartmentId());
-        employees.set(index, employee);
-        return new ResponseEntity<>(new GlobalResponse<>(existingEmployee), HttpStatus.OK);
+        Employee updatedEmployee = employeeService.updateOne(employeeId, employee);
+        return new ResponseEntity<>(new GlobalResponse<>(updatedEmployee), HttpStatus.OK);
     }
 }
