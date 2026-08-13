@@ -4,22 +4,23 @@ import com.example.demo.abstracts.EmployeeService;
 import com.example.demo.dtos.EmployeeCreate;
 import com.example.demo.dtos.EmployeeUpdate;
 import com.example.demo.models.Employee;
+import com.example.demo.repos.EmployeeRepo;
 import com.example.demo.shared.CustomResponseException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
-    ArrayList<Employee> employees = new ArrayList<>();
+    @Autowired
+    private EmployeeRepo employeeRepo;
 
     @Override
     public Employee findOne(UUID employeeId) {
-        Employee employee = employees
-                .stream().filter(emp -> emp.getId().equals(employeeId))
-                .findFirst()
+        Employee employee = employeeRepo.findById(employeeId)
                 .orElseThrow(() -> CustomResponseException.ResourceNotFound(
                         "Employee with id " + employeeId + " Not Found"
                 ));
@@ -27,39 +28,34 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public ArrayList<Employee> findAll() {
-        return employees;
+    public List<Employee> findAll() {
+        return employeeRepo.findAll();
     }
 
     @Override
     public Employee createOne(EmployeeCreate employeeCreate) {
-        Employee employee = new Employee(
-                UUID.randomUUID(),
-                employeeCreate.firstName(),
-                employeeCreate.lastName(),
-                employeeCreate.email(),
-                employeeCreate.phoneNumber(),
-                employeeCreate.hireDate(),
-                employeeCreate.position(),
-                UUID.randomUUID()
-        );
-        employees.add(employee);
+        Employee employee = new Employee();
+        employee.setFirstName(employeeCreate.firstName());
+        employee.setLastName(employeeCreate.lastName());
+        employee.setEmail(employeeCreate.email());
+        employee.setPhoneNumber(employeeCreate.phoneNumber());
+        employee.setHireDate(employeeCreate.hireDate());
+        employee.setPosition(employeeCreate.position());
+        employeeRepo.save(employee);
         return employee;
     }
 
     @Override
     public void deleteOne(UUID employeeId) {
-        Optional<Employee> employee = employees
-                .stream().filter(emp -> emp.getId()
-                        .equals(employeeId)).findFirst();
-        employee.ifPresent(emp -> employees.remove(emp));
+        Optional<Employee> employee = employeeRepo.findById(employeeId);
+        employee.ifPresent(
+                emp -> employeeRepo.deleteById(emp.getId())
+        );
     }
 
     @Override
     public Employee updateOne(UUID employeeId, EmployeeUpdate employeeUpdate) {
-        Employee existingEmployee = employees
-                .stream().filter(emp -> emp.getId().equals(employeeId))
-                .findFirst()
+        Employee existingEmployee = employeeRepo.findById(employeeId)
                 .orElseThrow(() -> CustomResponseException.ResourceNotFound(
                         "Employee with id " + employeeId + " Not Found"
                 ));
@@ -67,6 +63,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setLastName(employeeUpdate.lastName());
         existingEmployee.setPhoneNumber(employeeUpdate.phoneNumber());
         existingEmployee.setPosition(employeeUpdate.position());
+        
+        employeeRepo.save(existingEmployee);
         return existingEmployee;
     }
 

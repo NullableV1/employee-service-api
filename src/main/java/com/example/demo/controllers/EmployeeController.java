@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -18,7 +18,6 @@ import java.util.UUID;
 public class EmployeeController {
     // Field injection : @Autowired
     private final EmployeeService employeeService;
-    ArrayList<Employee> employees = new ArrayList<>();
 
     // Constructor injection
     public EmployeeController(EmployeeService employeeService) {
@@ -26,7 +25,7 @@ public class EmployeeController {
     }
 
     @GetMapping
-    public ResponseEntity<GlobalResponse<ArrayList<Employee>>> findAll() {
+    public ResponseEntity<GlobalResponse<List<Employee>>> findAll() {
         return new ResponseEntity<>(
                 new GlobalResponse<>(employeeService.findAll())
                 , HttpStatus.OK

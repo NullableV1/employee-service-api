@@ -4,13 +4,13 @@ import com.example.demo.dtos.EmployeeCreate;
 import com.example.demo.dtos.EmployeeUpdate;
 import com.example.demo.models.Employee;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public interface EmployeeService {
     Employee findOne(UUID employeeId);
 
-    ArrayList<Employee> findAll();
+    List<Employee> findAll();
 
     Employee createOne(EmployeeCreate employeeCreate);
 
