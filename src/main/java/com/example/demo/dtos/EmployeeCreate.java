@@ -3,6 +3,7 @@ package com.example.demo.dtos;
 import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 public record EmployeeCreate(
         @NotNull(message = "firstname is required")
@@ -22,6 +23,8 @@ public record EmployeeCreate(
         LocalDate hireDate,
         @NotNull(message = "position is required")
         @Size(min = 2, max = 50, message = "min is 2 chars , max is 50")
-        String position
+        String position,
+        @NotNull(message = "departmentId is required")
+        UUID departmentId
 ) {
 }

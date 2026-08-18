@@ -3,7 +3,9 @@ package com.example.demo.services;
 import com.example.demo.abstracts.EmployeeService;
 import com.example.demo.dtos.EmployeeCreate;
 import com.example.demo.dtos.EmployeeUpdate;
+import com.example.demo.models.Department;
 import com.example.demo.models.Employee;
+import com.example.demo.repos.DepartmentRepo;
 import com.example.demo.repos.EmployeeRepo;
 import com.example.demo.shared.CustomResponseException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +19,8 @@ import java.util.UUID;
 public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     private EmployeeRepo employeeRepo;
+    @Autowired
+    private DepartmentRepo departmentRepo;
 
     @Override
     public Employee findOne(UUID employeeId) {
@@ -41,6 +45,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setPhoneNumber(employeeCreate.phoneNumber());
         employee.setHireDate(employeeCreate.hireDate());
         employee.setPosition(employeeCreate.position());
+        Department department = departmentRepo.findById(employeeCreate.departmentId())
+                .orElseThrow(() -> {
+                    throw CustomResponseException
+                            .ResourceNotFound(
+                                    "Department with Id " + employeeCreate.departmentId() + " Not Found"
+                            );
+                });
+        employee.setDepartment(department);
         employeeRepo.save(employee);
         return employee;
     }
@@ -63,7 +75,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setLastName(employeeUpdate.lastName());
         existingEmployee.setPhoneNumber(employeeUpdate.phoneNumber());
         existingEmployee.setPosition(employeeUpdate.position());
-        
+
         employeeRepo.save(existingEmployee);
         return existingEmployee;
     }

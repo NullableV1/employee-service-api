@@ -1,11 +1,15 @@
 package com.example.demo.controllers;
 
 import com.example.demo.abstracts.EmployeeService;
+import com.example.demo.abstracts.LeaveRequestService;
 import com.example.demo.dtos.EmployeeCreate;
 import com.example.demo.dtos.EmployeeUpdate;
+import com.example.demo.dtos.LeaveRequestCreate;
 import com.example.demo.models.Employee;
+import com.example.demo.models.LeaveRequest;
 import com.example.demo.shared.GlobalResponse;
 import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +22,9 @@ import java.util.UUID;
 public class EmployeeController {
     // Field injection : @Autowired
     private final EmployeeService employeeService;
+
+    @Autowired
+    private LeaveRequestService leaveService;
 
     // Constructor injection
     public EmployeeController(EmployeeService employeeService) {
@@ -57,5 +64,31 @@ public class EmployeeController {
     ) {
         Employee updatedEmployee = employeeService.updateOne(employeeId, employee);
         return new ResponseEntity<>(new GlobalResponse<>(updatedEmployee), HttpStatus.OK);
+    }
+    //leave request
+
+    @PostMapping("/{employeeId}/leave-request")
+    public ResponseEntity<GlobalResponse<LeaveRequest>> createOneLeaveRequest(
+            @PathVariable UUID employeeId,
+            @RequestBody @Valid LeaveRequestCreate leaveRequestCreate
+    ) {
+        LeaveRequest leaveRequest = leaveService.createOne(leaveRequestCreate, employeeId);
+        return new ResponseEntity<>(
+                new GlobalResponse<>(
+                        leaveRequest
+                ),
+                HttpStatus.CREATED
+        );
+    }
+
+    @GetMapping("/{employeeId}/leave-requests")
+    public ResponseEntity<GlobalResponse<List<LeaveRequest>>> findAllLeaveRequestsByEmployeeId(
+            @PathVariable UUID employeeId
+    ) {
+        List<LeaveRequest> leaveRequests = leaveService.findAllByEmployeeId(employeeId);
+        return new ResponseEntity<>(
+                new GlobalResponse<>(leaveRequests)
+                , HttpStatus.OK
+        );
     }
 }
