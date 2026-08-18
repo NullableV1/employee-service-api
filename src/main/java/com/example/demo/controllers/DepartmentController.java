@@ -53,8 +53,24 @@ public class DepartmentController {
     }
 
     @DeleteMapping("/{departmentId}")
-    public ResponseEntity<Void> deleteOne(@PathVariable UUID departmentId) {
+    public ResponseEntity<Void> deleteOne(
+            @PathVariable UUID departmentId
+    ) {
         departmentService.deleteOne(departmentId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
+
+    @PutMapping("/{departmentId}")
+    public ResponseEntity<GlobalResponse<Department>> updateOne(
+            @PathVariable UUID departmentId, @RequestBody @Valid DepartmentCreate departmentUpdate
+    ) {
+        Department department = departmentService
+                .updateOne(departmentId, departmentUpdate);
+        return new ResponseEntity<>(
+                new GlobalResponse<>(
+                        department
+                ),
+                HttpStatus.OK
+        );
     }
 }

@@ -14,4 +14,6 @@ public interface DepartmentService {
     Department createOne(DepartmentCreate departmentCreate);
 
     void deleteOne(UUID departmentId);
+
+    Department updateOne(UUID departmentId, DepartmentCreate departmentCreate);
 }

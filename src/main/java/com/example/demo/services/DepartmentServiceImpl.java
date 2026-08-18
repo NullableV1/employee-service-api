@@ -35,14 +35,32 @@ public class DepartmentServiceImpl implements DepartmentService {
     public Department createOne(DepartmentCreate departmentCreate) {
         Department department = new Department();
         department.setName(departmentCreate.name());
-        return departmentRepo.save(department);
+        departmentRepo.save(department);
+        return department;
     }
 
     @Override
     public void deleteOne(UUID departmentId) {
-        Optional<Department> department = departmentRepo.findById(departmentId);
+        Optional<Department> department
+                = departmentRepo.findById(departmentId);
         department.ifPresent(
                 dep -> departmentRepo.deleteById(dep.getId())
         );
     }
+
+    @Override
+    public Department updateOne(
+            UUID departmentId,
+            DepartmentCreate departmentCreate
+    ) {
+        Department existingDepartment = departmentRepo
+                .findById(departmentId)
+                .orElseThrow(() -> CustomResponseException.ResourceNotFound(
+                        "Employee with id " + departmentId + " Not Found"
+                ));
+        existingDepartment.setName(departmentCreate.name());
+        departmentRepo.save(existingDepartment);
+        return existingDepartment;
+    }
+
 }
