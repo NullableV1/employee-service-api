@@ -16,4 +16,8 @@ public class CustomResponseException extends RuntimeException {
     public static CustomResponseException BadRequest(String message) {
         return new CustomResponseException(400, message);
     }
+
+    public static CustomResponseException BadCredentials(String message) {
+        return new CustomResponseException(401, message);
+    }
 }
