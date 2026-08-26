@@ -1,5 +1,6 @@
 package com.example.demo.controllers;
 
+import com.example.demo.dtos.LoginRequest;
 import com.example.demo.dtos.SignUpRequest;
 import com.example.demo.services.AuthService;
 import com.example.demo.shared.GlobalResponse;
@@ -26,6 +27,17 @@ public class AuthControllers {
         return new ResponseEntity<>(
                 new GlobalResponse<>("Signed Up"),
                 HttpStatus.CREATED
+        );
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<GlobalResponse<String>> login(
+            @RequestBody @Valid LoginRequest loginRequest
+    ) {
+        String token = authService.login(loginRequest);
+        return new ResponseEntity<>(
+                new GlobalResponse<>(token),
+                HttpStatus.OK
         );
     }
 
