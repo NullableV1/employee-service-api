@@ -1,18 +1,16 @@
 # Employee Management API
 
 A Spring Boot REST API for managing employees, departments, and leave requests.
-The application uses PostgreSQL, UUID-based entities, Jakarta Validation, and a consistent response wrapper for both
-success and error cases.
+It uses PostgreSQL, UUID identifiers, Jakarta Validation, and a consistent response envelope for success and error cases.
 
 ## Features
 
-- Create, read, update, and delete employees
-- Create, read, update, and delete departments
-- Create leave requests for employees
-- List leave requests by employee
+- Employee CRUD operations
+- Department CRUD operations
+- Leave request creation and listing per employee
 - Request validation with Jakarta Validation
 - Centralized exception handling
-- Consistent API responses with `GlobalResponse`
+- Standardized API responses through `GlobalResponse`
 
 ## Tech Stack
 
@@ -29,20 +27,20 @@ success and error cases.
 
 - Java 25
 - Maven
-- PostgreSQL running locally
-- A database named `demo_db`
+- PostgreSQL
+- A local database named `demo_db`
 
 ## Configuration
 
-The app reads database settings from `src/main/resources/application.properties`.
+Database settings are defined in `src/main/resources/application.properties`.
 
-Default local settings:
+Default configuration:
 
-- URL: `jdbc:postgresql://localhost:5432/demo_db`
-- Username: `demo_user`
-- Password: `123456`
+- `spring.datasource.url=jdbc:postgresql://localhost:5432/demo_db`
+- `spring.datasource.username=demo_user`
+- `spring.datasource.password=123456`
 
-Update these values to match your local environment before running the application.
+Update these values to match your local environment before starting the application.
 
 ## Run the Application
 
@@ -54,30 +52,30 @@ mvn spring-boot:run
 
 ### Employees
 
-| Method | Endpoint                  | Description        |
-|--------|---------------------------|--------------------|
-| GET    | `/employees`              | Get all employees  |
-| GET    | `/employees/{employeeId}` | Get employee by ID |
-| POST   | `/employees`              | Create employee    |
-| PUT    | `/employees/{employeeId}` | Update employee    |
-| DELETE | `/employees/{employeeId}` | Delete employee    |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/employees` | Get all employees |
+| GET | `/employees/{employeeId}` | Get employee by ID |
+| POST | `/employees` | Create employee |
+| PUT | `/employees/{employeeId}` | Update employee |
+| DELETE | `/employees/{employeeId}` | Delete employee |
 
 ### Leave Requests
 
-| Method | Endpoint                                 | Description                            |
-|--------|------------------------------------------|----------------------------------------|
-| POST   | `/employees/{employeeId}/leave-request`  | Create a leave request for an employee |
-| GET    | `/employees/{employeeId}/leave-requests` | Get all leave requests for an employee |
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/employees/{employeeId}/leave-request` | Create a leave request for an employee |
+| GET | `/employees/{employeeId}/leave-requests` | Get all leave requests for an employee |
 
 ### Departments
 
-| Method | Endpoint                      | Description          |
-|--------|-------------------------------|----------------------|
-| GET    | `/departments`                | Get all departments  |
-| GET    | `/departments/{departmentId}` | Get department by ID |
-| POST   | `/departments`                | Create department    |
-| PUT    | `/departments/{departmentId}` | Update department    |
-| DELETE | `/departments/{departmentId}` | Delete department    |
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/departments` | Get all departments |
+| GET | `/departments/{departmentId}` | Get department by ID |
+| POST | `/departments` | Create department |
+| PUT | `/departments/{departmentId}` | Update department |
+| DELETE | `/departments/{departmentId}` | Delete department |
 
 ## Example Requests
 
@@ -86,7 +84,7 @@ mvn spring-boot:run
 ```json
 {
   "firstName": "Ayoub",
-  "lastName": "Nasro",
+  "lastName": "Nasr",
   "email": "ayoub@example.com",
   "phoneNumber": "+213603955721",
   "hireDate": "2026-08-01",
@@ -115,7 +113,7 @@ mvn spring-boot:run
 
 ## Response Format
 
-Successful responses use this structure:
+Success response:
 
 ```json
 {
@@ -124,7 +122,7 @@ Successful responses use this structure:
 }
 ```
 
-Validation and error responses use:
+Validation or error response:
 
 ```json
 {
@@ -151,18 +149,18 @@ Validation and error responses use:
 
 ```text
 src/main/java/com/example/demo
-├── controllers
-├── services
 ├── abstracts
-├── repos
-├── models
+├── controllers
 ├── dtos
+├── models
+├── repos
+├── services
 └── shared
 ```
 
 ## Notes
 
-- IDs are UUIDs
-- Leave requests are linked to employees
-- Employees are linked to departments
-- This project uses a global exception handler for validation and application errors
+- All entity IDs are UUIDs
+- Employees belong to departments
+- Leave requests belong to employees
+- Errors are handled globally through `@ControllerAdvice`
