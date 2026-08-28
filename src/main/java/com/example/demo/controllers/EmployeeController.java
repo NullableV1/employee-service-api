@@ -67,7 +67,7 @@ public class EmployeeController {
     }
     //leave request
 
-    @PostMapping("/{employeeId}/leave-request")
+    @PostMapping("/{employeeId}/leave-requests")
     public ResponseEntity<GlobalResponse<LeaveRequest>> createOneLeaveRequest(
             @PathVariable UUID employeeId,
             @RequestBody @Valid LeaveRequestCreate leaveRequestCreate

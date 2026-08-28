@@ -7,7 +7,9 @@ import com.example.demo.models.LeaveRequest;
 import com.example.demo.repos.EmployeeRepo;
 import com.example.demo.repos.LeaveRequestRepo;
 import com.example.demo.shared.CustomResponseException;
+import com.example.demo.utils.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,8 +21,11 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
     private EmployeeRepo employeeRepo;
     @Autowired
     private LeaveRequestRepo leaveRequestRepo;
-
+    @Autowired
+    private SecurityUtils securityUtils;
+    
     @Override
+    @PreAuthorize("@securityUtils.isOwner(#employeeId)")
     public LeaveRequest createOne(
             LeaveRequestCreate leaveRequestCreate,
             UUID employeeId
@@ -40,6 +45,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
     }
 
     @Override
+    @PreAuthorize("@securityUtils.isOwner(#employeeId)")
     public List<LeaveRequest> findAllByEmployeeId(UUID employeeId) {
         return leaveRequestRepo.findAllByEmployeeId(employeeId);
     }
