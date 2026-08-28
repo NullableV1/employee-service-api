@@ -23,9 +23,9 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
     private LeaveRequestRepo leaveRequestRepo;
     @Autowired
     private SecurityUtils securityUtils;
-    
+
     @Override
-    @PreAuthorize("@securityUtils.isOwner(#employeeId)")
+    @PreAuthorize("hasRole('ADMIN') OR @securityUtils.isOwner(#employeeId)")
     public LeaveRequest createOne(
             LeaveRequestCreate leaveRequestCreate,
             UUID employeeId
@@ -45,7 +45,7 @@ public class LeaveRequestServiceImpl implements LeaveRequestService {
     }
 
     @Override
-    @PreAuthorize("@securityUtils.isOwner(#employeeId)")
+    @PreAuthorize("hasRole('ADMIN') OR @securityUtils.isOwner(#employeeId)")
     public List<LeaveRequest> findAllByEmployeeId(UUID employeeId) {
         return leaveRequestRepo.findAllByEmployeeId(employeeId);
     }

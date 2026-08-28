@@ -27,7 +27,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private SecurityUtils securityUtils;
 
     @Override
-    @PreAuthorize("@securityUtils.isOwner(#employeeId)")
+    @PreAuthorize("hasRole('ADMIN') OR @securityUtils.isOwner(#employeeId)")
     public Employee findOne(UUID employeeId) {
         Employee employee = employeeRepo.findById(employeeId)
                 .orElseThrow(() -> CustomResponseException.ResourceNotFound(
@@ -71,7 +71,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    @PreAuthorize("@securityUtils.isOwner(#employeeId)")
+    @PreAuthorize("hasRole('ADMIN') OR @securityUtils.isOwner(#employeeId)")
     public Employee updateOne(UUID employeeId, EmployeeUpdate employeeUpdate) {
         Employee existingEmployee = employeeRepo.findById(employeeId)
                 .orElseThrow(() -> CustomResponseException.ResourceNotFound(

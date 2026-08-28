@@ -41,13 +41,15 @@ public class SecurityConfig {
                             .requestMatchers(
                                     "/auth/signup",
                                     "/auth/login").permitAll()
-                            .requestMatchers(HttpMethod.GET, "/employees").hasRole("USER")
+                            .requestMatchers(HttpMethod.GET, "/employees").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.POST, "/employees").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.DELETE, "/employees/{employeeId}").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.POST, "/employees/{employeeId}/leave-requests").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.GET, "/employees/{employeeId}/leave-requests").hasRole("ADMIN")
                             .requestMatchers(HttpMethod.GET, "/employees/{employeeId}").hasAnyRole("ADMIN", "USER")
                             .requestMatchers(HttpMethod.PUT, "/employees/{employeeId}").hasAnyRole("ADMIN", "USER")
+                            .requestMatchers("/departments").hasRole("ADMIN")
+                            .requestMatchers("/departments/{departmentId}").hasRole("ADMIN")
                             .anyRequest()
                             .authenticated();
                 })
