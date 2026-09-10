@@ -40,6 +40,11 @@ public class Employee {
     @Column(name = "position", nullable = false)
     private String position;
 
+    @Column(name = "is_verified", columnDefinition = "BOOLEAN DEFAULT FALSE", nullable = false)
+    private boolean isVerified;
+
+    @Column(name = "account_creation_token", nullable = false)
+    private String accountCreationToken;
     // many employees to one department
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "department_id", nullable = false)
