@@ -8,11 +8,13 @@ import com.example.demo.models.Employee;
 import com.example.demo.repos.DepartmentRepo;
 import com.example.demo.repos.EmployeeRepo;
 import com.example.demo.shared.CustomResponseException;
-import com.example.demo.utils.SecurityUtils;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,7 +26,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired
     private DepartmentRepo departmentRepo;
     @Autowired
-    private SecurityUtils securityUtils;
+    private EmailService emailService;
 
     @Override
     @PreAuthorize("hasRole('ADMIN') OR @securityUtils.isOwner(#employeeId)")
@@ -41,6 +43,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         return employeeRepo.findAll();
     }
 
+    @Transactional
     @Override
     public Employee createOne(EmployeeCreate employeeCreate) {
         Employee employee = new Employee();
@@ -50,6 +53,13 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setPhoneNumber(employeeCreate.phoneNumber());
         employee.setHireDate(employeeCreate.hireDate());
         employee.setPosition(employeeCreate.position());
+        String token = generateAccountCreationToken();
+        employee.setVerified(false);
+        employee.setAccountCreationToken(token);
+        emailService.sendAccountCreationEmail(
+                employee.getEmail(),
+                token
+        );
         Department department = departmentRepo.findById(employeeCreate.departmentId())
                 .orElseThrow(() -> {
                     throw CustomResponseException
@@ -84,6 +94,16 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         employeeRepo.save(existingEmployee);
         return existingEmployee;
+    }
+
+
+    private String generateAccountCreationToken() {
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+
+        return Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(bytes);
     }
 
 }

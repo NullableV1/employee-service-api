@@ -29,16 +29,19 @@ public class AuthService {
     @Autowired
     private JwtHelper jwtHelper;
 
-    public void signup(SignUpRequest signUpRequest) {
+    public void signup(SignUpRequest signUpRequest, String token) {
         UserAccount account = new UserAccount();
-        Employee employee = employeeRepo.findById(signUpRequest.employeeId())
-                .orElseThrow(() -> CustomResponseException.ResourceNotFound(
-                        "Employee with id " + signUpRequest.employeeId() + " Not Found"
-                ));
+        Employee employee = employeeRepo.findByAccountCreationToken(token)
+                .orElseThrow(() -> CustomResponseException.ResourceNotFound("Invalid Token ! "));
+        if (employee.isVerified()) {
+            throw CustomResponseException.BadRequest("Account Already Created !");
+        }
         account.setUsername(signUpRequest.username());
         account.setPassword(passwordEncoder.encode(signUpRequest.password()));
+        account.setRole("ADMIN");
         account.setEmployee(employee);
-
+        employee.setVerified(true);
+        employee.setAccountCreationToken(null);
         userAccountRepo.save(account);
     }
 

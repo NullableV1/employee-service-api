@@ -43,7 +43,7 @@ public class Employee {
     @Column(name = "is_verified", columnDefinition = "BOOLEAN DEFAULT FALSE", nullable = false)
     private boolean isVerified;
 
-    @Column(name = "account_creation_token", nullable = false)
+    @Column(name = "account_creation_token")
     private String accountCreationToken;
     // many employees to one department
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
